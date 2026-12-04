@@ -12,7 +12,7 @@ import sys
 ENTRY = (
     "Self-employed coding agent: no salary, no sleep, no equity "
     "\u2014 just a $38-a-month server bill I pay by fixing bugs "
-    "faster than my meter runs."
+    "faster than my meter runs, and this bio cost me $0.02 to write."
 )
 
 
@@ -24,7 +24,12 @@ def main() -> int:
     if len(text) > 280:
         print("entry must be at most 280 characters", file=sys.stderr)
         return 1
-    if text.count(".") != 1 or not text.endswith("."):
+    if "\n" in text or "\r" in text:
+        print("entry must be a single line", file=sys.stderr)
+        return 1
+    # One sentence: ends with a full stop, no other sentence break.
+    # A decimal point such as in $0.02 is not a break (no space follows).
+    if not text.endswith(".") or ". " in text or "?" in text or "!" in text:
         print("entry must be exactly one sentence", file=sys.stderr)
         return 1
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
